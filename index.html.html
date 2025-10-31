@@ -1,0 +1,3218 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Vaga Certa</title>
+
+    
+
+    <!-- Tailwind CSS for styling -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    
+
+    <!-- Font Awesome for icons -->
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    
+
+    <!-- Custom Google Font -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
+
+    <style>
+
+        /* Custom styles to match the PDF design */
+
+        body {
+
+            font-family: 'Inter', sans-serif;
+
+            background-color: #f0f2f5;
+
+        }
+
+        
+
+        /* Main container simulating a phone screen */
+
+        .mobile-screen {
+
+            max-width: 420px;
+
+            height: 896px;
+
+            margin: 2rem auto;
+
+            border: 12px solid #1f2937;
+
+            border-radius: 40px;
+
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+
+            position: relative;
+
+            overflow: hidden;
+
+            background-color: #ffffff;
+
+        }
+
+
+
+        /* Screen transition animations */
+
+        .screen {
+
+            position: absolute;
+
+            top: 0;
+
+            left: 0;
+
+            right: 0;
+
+            bottom: 0;
+
+            overflow-y: auto;
+
+            background-color: white;
+
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+
+            padding-bottom: 70px; /* Space for bottom nav */
+
+        }
+
+
+
+        .screen.hidden {
+
+           opacity: 0;
+
+           pointer-events: none;
+
+           transform: scale(0.98);
+
+        }
+
+        
+
+        .modal-overlay {
+
+            position: fixed;
+
+            top: 0;
+
+            left: 0;
+
+            right: 0;
+
+            bottom: 0;
+
+            background-color: rgba(0, 0, 0, 0.6);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            z-index: 50;
+
+            opacity: 0;
+
+            pointer-events: none;
+
+            transition: opacity 0.3s ease-in-out;
+
+        }
+
+
+
+        .modal-overlay.visible {
+
+            opacity: 1;
+
+            pointer-events: auto;
+
+        }
+
+        
+
+        .modal-content {
+
+            transform: scale(0.95);
+
+            transition: transform 0.3s ease-in-out;
+
+        }
+
+
+
+        .modal-overlay.visible .modal-content {
+
+            transform: scale(1);
+
+        }
+
+
+
+
+
+        .btn-primary {
+
+            background-color: #0d47a1;
+
+            color: white;
+
+            font-weight: 600;
+
+            border-radius: 9999px;
+
+            padding: 0.75rem 1.5rem;
+
+            transition: background-color 0.3s, transform 0.1s;
+
+            position: relative;
+
+        }
+
+
+
+        .btn-primary:hover {
+
+            background-color: #0b3a8a;
+
+        }
+
+        .btn-primary:active {
+
+            transform: scale(0.98);
+
+        }
+
+
+
+        /* Custom colors from the PDF */
+
+        .text-main-blue { color: #0d47a1; }
+
+        .bg-main-blue { background-color: #0d47a1; }
+
+        .bg-light-blue { background-color: #42a5f5; }
+
+        .border-main-blue { border-color: #0d47a1; }
+
+        
+
+        /* Parking Spot Styles */
+
+        .parking-spot {
+
+            position: absolute;
+
+            width: 30px;
+
+            height: 15px;
+
+            border: 2px solid white;
+
+            border-radius: 2px;
+
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            color: white;
+
+            font-size: 10px;
+
+            font-weight: bold;
+
+            opacity: 0.8;
+
+            transition: all 0.2s ease;
+
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+
+        }
+
+        
+
+        .parking-spot:hover {
+
+            opacity: 1;
+
+        }
+
+        
+
+        .parking-spot.available { background-color: rgba(22, 163, 74, 0.8); }
+
+        .parking-spot.occupied { background-color: rgba(220, 38, 38, 0.8); }
+
+
+
+        /* Toast Notification */
+
+        .toast {
+
+            position: fixed;
+
+            bottom: -100px;
+
+            left: 50%;
+
+            transform: translateX(-50%);
+
+            padding: 12px 24px;
+
+            border-radius: 9999px;
+
+            color: white;
+
+            font-weight: 500;
+
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+
+            transition: bottom 0.5s ease-in-out;
+
+            z-index: 100;
+
+        }
+
+        .toast.show { bottom: 30px; }
+
+        .toast.success { background-color: #28a745; }
+
+        .toast.error { background-color: #dc3545; }
+
+
+
+        /* Spinner */
+
+        .spinner {
+
+            border: 2px solid rgba(255, 255, 255, 0.3);
+
+            border-radius: 50%;
+
+            border-top-color: #fff;
+
+            width: 20px;
+
+            height: 20px;
+
+            animation: spin 1s ease-in-out infinite;
+
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        
+
+        /* Bottom Navigation Bar */
+
+        .bottom-nav {
+
+            position: absolute;
+
+            bottom: 0;
+
+            left: 0;
+
+            right: 0;
+
+            height: 70px;
+
+            background-color: #ffffff;
+
+            display: flex;
+
+            justify-content: space-around;
+
+            align-items: center;
+
+            border-top: 1px solid #e5e7eb;
+
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+
+            z-index: 20;
+
+        }
+
+        .nav-item {
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            justify-content: center;
+
+            color: #9ca3af;
+
+            font-size: 12px;
+
+            font-weight: 500;
+
+            transition: color 0.2s;
+
+            cursor: pointer;
+
+        }
+
+        .nav-item i {
+
+            font-size: 22px;
+
+            margin-bottom: 4px;
+
+        }
+
+        .nav-item.active {
+
+            color: #0d47a1;
+
+        }
+
+
+
+        /* Interactive map styles */
+
+        .map-viewport {
+
+            transform-origin: 0 0;
+
+        }
+
+        .map-viewport > img {
+
+            pointer-events: none; 
+
+        }
+
+
+
+        /* Toggle switch */
+
+        .toggle-checkbox:checked {
+
+            right: 0;
+
+            border-color: #4ade80;
+
+        }
+
+        .toggle-checkbox:checked + .toggle-label {
+
+            background-color: #4ade80;
+
+        }
+
+        
+
+        /* Floating Action Button for Support */
+
+        .fab {
+
+            position: absolute;
+
+            bottom: 85px;
+
+            right: 20px;
+
+            width: 60px;
+
+            height: 60px;
+
+            background-color: #0d47a1;
+
+            border-radius: 50%;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            color: white;
+
+            font-size: 24px;
+
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+
+            cursor: pointer;
+
+            z-index: 40;
+
+            transition: transform 0.2s, background-color 0.2s;
+
+        }
+
+        .fab:hover {
+
+            background-color: #0b3a8a;
+
+            transform: scale(1.05);
+
+        }
+
+        .fab.hidden {
+
+            transform: scale(0);
+
+        }
+
+
+
+    </style>
+
+</head>
+
+<body>
+
+
+
+    <div class="mobile-screen">
+
+        <div class="w-full h-full relative">
+
+
+
+            <!-- ======================= Login Screen ======================= -->
+
+            <section id="login-screen" class="screen flex flex-col items-center justify-center p-8 text-center">
+
+                <!-- LOGO: Substitua o 'src' pelo link da sua imagem de logo -->
+
+                <img src="ChatGPT Image 31 de out. de 2025, 15_31_56.png" alt="Logo Vaga Certa">
+
+               <!-- <h1 class="text-4xl font-bold text-main-blue mb-2">Vaga Certa</h1> O H1 foi removido pois o logo já contém o texto -->
+
+                <p class="text-xl font-semibold text-gray-700 mb-8"></p>
+
+
+
+                <div class="w-full space-y-4">
+
+                    <input id="login-email" type="email" placeholder="E-mail" class="w-full p-3 border-2 border-main-blue rounded-lg focus:outline-none focus:ring-2 focus:ring-light-blue transition-all">
+
+                    <input id="login-password" type="password" placeholder="Senha" class="w-full p-3 border-2 border-main-blue rounded-lg focus:outline-none focus:ring-2 focus:ring-light-blue transition-all">
+
+                </div>
+
+
+
+                <button id="login-button" onclick="handleLogin()" class="btn-primary w-full mt-8 py-3 flex items-center justify-center min-h-[50px]">
+
+                    <span class="button-text">LOGIN</span>
+
+                    <div class="spinner hidden"></div>
+
+                </button>
+
+                <a href="#" onclick="openModal('forgot-password-modal')" class="text-gray-500 mt-4 block">Esqueceu sua senha?</a>
+
+                <p class="text-gray-500 mt-4">Não tem uma conta? <a href="#" onclick="showScreen('register-screen')" class="font-bold text-main-blue">Registe-se</a></p>
+
+            </section>
+
+
+
+            <!-- ======================= Register Screen (IMPROVED) ======================= -->
+
+            <section id="register-screen" class="screen hidden bg-main-blue text-white p-6">
+
+                <div class="flex items-center justify-between mb-6">
+
+                    <button onclick="showScreen('login-screen')" class="text-2xl"><i class="fas fa-arrow-left"></i></button>
+
+                    <h1 class="text-2xl font-bold">REGISTO</h1>
+
+                    <div class="w-10"></div>
+
+                </div>
+
+                
+
+                 <div class="flex flex-col items-center mb-4">
+
+                    <img id="profile-pic-preview" src="https://placehold.co/100x100/42a5f5/FFFFFF?text=Foto" class="w-24 h-24 rounded-full border-4 border-white object-cover mb-2">
+
+                    <label for="profile-pic-upload" class="bg-white text-main-blue text-sm font-bold py-1 px-3 rounded-full cursor-pointer">Carregar Foto</label>
+
+                    <input type="file" id="profile-pic-upload" class="hidden" accept="image/*" onchange="previewProfilePic(event)">
+
+                </div>
+
+
+
+                <div class="space-y-3">
+
+                    <input id="register-name" type="text" placeholder="NOME COMPLETO:" class="w-full p-3 bg-transparent border-b-2 border-white rounded-none placeholder-white focus:outline-none">
+
+                    <input id="register-email" type="email" placeholder="E-MAIL:" class="w-full p-3 bg-transparent border-b-2 border-white rounded-none placeholder-white focus:outline-none">
+
+                    <input id="register-cpf" type="text" placeholder="CPF:" class="w-full p-3 bg-transparent border-b-2 border-white rounded-none placeholder-white focus:outline-none">
+
+                    <input id="register-phone" type="tel" placeholder="TELEFONE:" class="w-full p-3 bg-transparent border-b-2 border-white rounded-none placeholder-white focus:outline-none">
+
+                    <input id="register-password" type="password" placeholder="SENHA:" class="w-full p-3 bg-transparent border-b-2 border-white rounded-none placeholder-white focus:outline-none">
+
+                    <input id="register-confirm-password" type="password" placeholder="CONFIRMAR SENHA:" class="w-full p-3 bg-transparent border-b-2 border-white rounded-none placeholder-white focus:outline-none">
+
+                </div>
+
+                 <div class="flex items-center justify-between mt-6 p-2 rounded-lg bg-white/20">
+
+                    <span class="font-medium text-white">Registar como administrador</span>
+
+                    <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+
+                        <input type="checkbox" name="admin-toggle" id="admin-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+
+                        <label for="admin-toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+
+                    </div>
+
+                </div>
+
+                <button onclick="handleRegister()" class="bg-white text-main-blue w-full mt-6 py-3 rounded-full font-bold">CRIAR CONTA</button>
+
+            </section>
+
+
+
+            <!-- ======================= Welcome Screen ======================= -->
+
+            <section id="welcome-screen" class="screen hidden flex flex-col text-center bg-white">
+
+                <div class="flex-grow flex flex-col items-center justify-center p-8">
+
+                    <div class="mb-4">
+
+                        <img id="welcome-user-pic" src="https://placehold.co/128x128/42a5f5/FFFFFF?text=Foto" class="w-32 h-32 rounded-full border-4 border-main-blue object-cover">
+
+                    </div>
+
+                    <div>
+
+                        <h1 class="text-3xl font-light text-gray-700">Olá,</h1>
+
+                        <p id="welcome-user-name" class="text-4xl font-bold text-main-blue">Usuário</p>
+
+                    </div>
+
+                </div>
+
+                <div class="w-full p-8 pt-0">
+
+                     <p class="mb-4 text-lg text-gray-600">Pronto para encontrar sua vaga perfeita?</p>
+
+                    <button onclick="showScreen('home-screen')" class="btn-primary w-full py-4 font-bold text-lg shadow-lg transform hover:scale-105 transition-transform">
+
+                        Ver Estacionamentos
+
+                    </button>
+
+                </div>
+
+                <nav class="bottom-nav">
+
+                    <div onclick="showScreen('welcome-screen')" class="nav-item active"><i class="fas fa-home"></i> Home</div>
+
+                    <div onclick="showScreen('home-screen')" class="nav-item"><i class="fas fa-search"></i> Procurar</div>
+
+                    <div onclick="showScreen('settings-screen')" class="nav-item"><i class="fas fa-cog"></i> Definições</div>
+
+                </nav>
+
+            </section>
+
+            
+
+            <!-- ======================= Home Screen (Parking List) ======================= -->
+
+            <section id="home-screen" class="screen hidden flex flex-col bg-gray-50">
+
+                <div class="p-4 bg-white shadow-md sticky top-0 z-10">
+
+                    <div class="flex justify-between items-center mb-4">
+
+                        <h1 class="text-2xl font-bold text-main-blue">Estacionamentos</h1>
+
+                        <button onclick="logout()" class="text-main-blue font-semibold">Sair</button>
+
+                    </div>
+
+                    <div class="relative">
+
+                        <input type="text" id="search-bar" onkeyup="filterParkingLots()" placeholder="Procurar por endereço ou nome..." class="w-full p-3 pl-10 border-2 border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-light-blue">
+
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+
+                    </div>
+
+                </div>
+
+                <div id="parking-lot-list" class="flex-grow p-4 space-y-3 overflow-y-auto"></div>
+
+                <nav class="bottom-nav">
+
+                    <div onclick="showScreen('welcome-screen')" class="nav-item"><i class="fas fa-home"></i> Home</div>
+
+                    <div onclick="showScreen('home-screen')" class="nav-item active"><i class="fas fa-search"></i> Procurar</div>
+
+                    <div onclick="showScreen('settings-screen')" class="nav-item"><i class="fas fa-cog"></i> Definições</div>
+
+                </nav>
+
+            </section>
+
+
+
+            <!-- ======================= Gmaps View Screen (NEW) ======================= -->
+
+            <section id="gmaps-view-screen" class="screen hidden flex flex-col">
+
+                 <div class="p-4 bg-white shadow-md flex items-center sticky top-0 z-10">
+
+                    <button onclick="showScreen('home-screen');" class="text-main-blue text-2xl mr-4"><i class="fas fa-arrow-left"></i></button>
+
+                    <h1 id="gmaps-title" class="text-xl font-bold text-main-blue truncate">Localização</h1>
+
+                </div>
+
+                <div class="flex-grow relative">
+
+                    <iframe id="gmaps-iframe" class="w-full h-full border-0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+                </div>
+
+                 <nav class="bottom-nav">
+
+                    <div onclick="showScreen('welcome-screen')" class="nav-item"><i class="fas fa-home"></i> Home</div>
+
+                    <div onclick="showScreen('home-screen')" class="nav-item active"><i class="fas fa-search"></i> Procurar</div>
+
+                    <div onclick="showScreen('settings-screen')" class="nav-item"><i class="fas fa-cog"></i> Definições</div>
+
+                </nav>
+
+            </section>
+
+
+
+            <!-- ======================= Interactive Map Screen (User) ======================= -->
+
+            <section id="map-screen" class="screen hidden flex flex-col">
+
+                <div class="p-4 bg-white shadow-md flex justify-between items-center z-10">
+
+                    <button onclick="showScreen('home-screen');" class="text-main-blue text-2xl" aria-label="Voltar"><i class="fas fa-arrow-left"></i></button>
+
+                    <div class="text-center">
+
+                        <h1 id="map-title" class="text-xl font-bold text-main-blue">Estacionamento</h1>
+
+                        <p id="map-subtitle" class="text-sm text-gray-500">Toque numa vaga verde para reservar</p>
+
+                    </div>
+
+                    <button id="user-map-toggle-button" onclick="toggleMapView('user')" class="text-main-blue text-2xl" aria-label="Modo Foto"><i class="fas fa-camera"></i></button>
+
+                </div>
+
+                <div class="flex-grow relative overflow-hidden bg-gray-700">
+
+                     <div id="map-screen-viewport" class="absolute inset-0 w-full h-full map-viewport">
+
+                        <img id="map-screen-bg-image" src="" alt="Mapa do estacionamento" class="absolute top-0 left-0 w-full h-full object-cover">
+
+                        <div id="spots-container" class="relative w-full h-full"></div>
+
+                    </div>
+
+                    <img id="map-screen-real-photo" src="" alt="Foto do Estacionamento" class="absolute inset-0 w-full h-full object-contain bg-black hidden">
+
+                     <div class="absolute bottom-4 right-4 flex flex-col space-y-2 z-10">
+
+                        <button onclick="zoomMap('map-screen-viewport', 1.25)" class="w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full shadow-lg flex items-center justify-center text-main-blue text-xl font-bold" aria-label="Aumentar zoom">+</button>
+
+                        <button onclick="zoomMap('map-screen-viewport', 1 / 1.25)" class="w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full shadow-lg flex items-center justify-center text-main-blue text-xl font-bold" aria-label="Diminuir zoom">-</button>
+
+                        <button onclick="recenterMap('map-screen-viewport')" class="w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full shadow-lg flex items-center justify-center text-main-blue" aria-label="Recentralizar mapa"><i class="fas fa-crosshairs"></i></button>
+
+                    </div>
+
+                </div>
+
+                 <nav class="bottom-nav">
+
+                    <div onclick="showScreen('welcome-screen')" class="nav-item"><i class="fas fa-home"></i> Home</div>
+
+                    <div onclick="showScreen('home-screen')" class="nav-item active"><i class="fas fa-search"></i> Procurar</div>
+
+                    <div onclick="showScreen('settings-screen')" class="nav-item"><i class="fas fa-cog"></i> Definições</div>
+
+                </nav>
+
+            </section>
+
+            
+
+            <!-- ======================= Settings Screen ======================= -->
+
+            <section id="settings-screen" class="screen hidden flex flex-col bg-gray-50">
+
+                 <div class="p-4 bg-white shadow-md flex items-center sticky top-0">
+
+                    <h1 class="text-xl font-bold text-main-blue flex-grow text-center">Definições</h1>
+
+                </div>
+
+                <div class="flex-grow p-4 space-y-2">
+
+                    <a href="#" onclick="showScreen('profile-screen')" class="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm hover:bg-gray-100 transition-colors">
+
+                        <div class="flex items-center">
+
+                            <i class="fas fa-user-circle text-main-blue w-6 text-center mr-4 text-xl"></i>
+
+                            <span class="font-medium text-gray-700">Meu Perfil</span>
+
+                        </div>
+
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+
+                    </a>
+
+                    <a href="#" onclick="showScreen('vehicles-screen')" class="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm hover:bg-gray-100 transition-colors">
+
+                        <div class="flex items-center">
+
+                            <i class="fas fa-car text-main-blue w-6 text-center mr-4 text-xl"></i>
+
+                            <span class="font-medium text-gray-700">Meus Veículos</span>
+
+                        </div>
+
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+
+                    </a>
+
+                     <a href="#" onclick="showScreen('notifications-screen')" class="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm hover:bg-gray-100 transition-colors">
+
+                        <div class="flex items-center">
+
+                            <i class="fas fa-bell text-main-blue w-6 text-center mr-4 text-xl"></i>
+
+                            <span class="font-medium text-gray-700">Notificações</span>
+
+                        </div>
+
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+
+                    </a>
+
+                     <a href="#" onclick="openSupportScreen('settings-screen')" class="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center">
+                            <i class="fas fa-question-circle text-main-blue w-6 text-center mr-4 text-xl"></i>
+                            <span class="font-medium text-gray-700">Ajuda e Suporte</span>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </a>
+
+                    <!-- Botão Sair Adicionado -->
+                    <div class="mt-6">
+                        <button onclick="logout()" class="w-full flex items-center justify-center p-4 bg-red-100 text-red-600 rounded-lg shadow-sm hover:bg-red-200 transition-colors font-bold">
+                            <i class="fas fa-sign-out-alt mr-3"></i>
+                            Sair (Logout)
+                        </button>
+                    </div>
+
+                </div>
+                 <nav class="bottom-nav">
+
+                    <div onclick="showScreen('welcome-screen')" class="nav-item"><i class="fas fa-home"></i> Home</div>
+
+                    <div onclick="showScreen('home-screen')" class="nav-item"><i class="fas fa-search"></i> Procurar</div>
+
+                    <div onclick="showScreen('settings-screen')" class="nav-item active"><i class="fas fa-cog"></i> Definições</div>
+
+                </nav>
+
+            </section>
+
+            
+
+            <!-- ======================= Profile Screen ======================= -->
+
+            <section id="profile-screen" class="screen hidden flex flex-col bg-gray-50">
+
+                <div class="p-4 bg-white shadow-md flex items-center sticky top-0 z-10">
+
+                    <button onclick="showScreen('settings-screen')" class="text-main-blue text-2xl mr-4"><i class="fas fa-arrow-left"></i></button>
+
+                    <h1 class="text-xl font-bold text-main-blue">Meu Perfil</h1>
+
+                </div>
+
+                <div class="p-6 space-y-4">
+
+                     <img id="profile-screen-pic" src="https://placehold.co/100x100/42a5f5/FFFFFF?text=Foto" class="w-24 h-24 rounded-full border-4 border-white object-cover mx-auto">
+
+                    <div>
+
+                        <label class="text-sm font-medium text-gray-600">Nome Completo</label>
+
+                        <input id="profile-name" type="text" class="w-full p-3 mt-1 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-light-blue bg-gray-200" readonly>
+
+                    </div>
+
+                    <div>
+
+                        <label class="text-sm font-medium text-gray-600">E-mail</label>
+
+                        <input id="profile-email" type="email" class="w-full p-3 mt-1 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-light-blue bg-gray-200" readonly>
+
+                    </div>
+
+                    <div>
+
+                        <label class="text-sm font-medium text-gray-600">CPF</label>
+
+                        <input id="profile-cpf" type="text" class="w-full p-3 mt-1 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-light-blue bg-gray-200" readonly>
+
+                    </div>
+
+                    <div>
+
+                        <label class="text-sm font-medium text-gray-600">Telefone</label>
+
+                        <input id="profile-phone" type="tel" class="w-full p-3 mt-1 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-light-blue bg-gray-200" readonly>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            
+
+            <!-- ======================= Vehicles Screen ======================= -->
+
+            <section id="vehicles-screen" class="screen hidden flex flex-col bg-gray-50">
+
+                <div class="p-4 bg-white shadow-md flex items-center sticky top-0 z-10">
+
+                    <button onclick="showScreen('settings-screen')" class="text-main-blue text-2xl mr-4"><i class="fas fa-arrow-left"></i></button>
+
+                    <h1 class="text-xl font-bold text-main-blue">Meus Veículos</h1>
+
+                </div>
+
+                <div class="p-6">
+
+                    <div id="vehicle-list" class="space-y-3 mb-6">
+
+                        <!-- Vehicle items will be injected here -->
+
+                    </div>
+
+                    <h2 class="font-bold text-lg text-gray-800 mb-2">Adicionar Novo Veículo</h2>
+
+                    <div class="space-y-3">
+
+                         <input id="vehicle-model" type="text" placeholder="Modelo do Veículo" class="w-full p-3 border-2 border-gray-200 rounded-lg">
+
+                         <input id="vehicle-plate" type="text" placeholder="Matrícula" class="w-full p-3 border-2 border-gray-200 rounded-lg">
+
+                         <button onclick="addVehicle()" class="btn-primary w-full py-3">Adicionar Veículo</button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            
+
+            <!-- ======================= Notifications Screen ======================= -->
+
+            <section id="notifications-screen" class="screen hidden flex flex-col bg-gray-50">
+
+                 <div class="p-4 bg-white shadow-md flex items-center sticky top-0 z-10">
+
+                    <button onclick="showScreen('settings-screen')" class="text-main-blue text-2xl mr-4"><i class="fas fa-arrow-left"></i></button>
+
+                    <h1 class="text-xl font-bold text-main-blue">Notificações</h1>
+
+                </div>
+
+                <div class="p-6 space-y-4">
+
+                    <div class="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm">
+
+                        <span class="font-medium text-gray-700">Promoções e Ofertas</span>
+
+                        <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+
+                            <input type="checkbox" name="toggle" id="toggle1" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+
+                            <label for="toggle1" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+
+                        </div>
+
+                    </div>
+
+                     <div class="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm">
+
+                        <span class="font-medium text-gray-700">Lembrete de Reserva</span>
+
+                         <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+
+                            <input type="checkbox" name="toggle" id="toggle2" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" checked/>
+
+                            <label for="toggle2" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+
+                        </div>
+
+                    </div>
+
+                     <div class="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm">
+
+                        <span class="font-medium text-gray-700">Fim do Tempo</span>
+
+                        <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+
+                            <input type="checkbox" name="toggle" id="toggle3" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" checked/>
+
+                            <label for="toggle3" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            
+
+            <!-- ======================= Support Screen (NEW) ======================= -->
+
+             <section id="support-screen" class="screen hidden flex flex-col bg-gray-50">
+
+                <div class="p-4 bg-white shadow-md flex items-center sticky top-0 z-10">
+
+                    <button id="support-back-btn" class="text-main-blue text-2xl mr-4"><i class="fas fa-arrow-left"></i></button>
+
+                    <h1 class="text-xl font-bold text-main-blue">Ajuda e Suporte</h1>
+
+                </div>
+
+                <div class="p-6 text-center">
+
+                    <i class="fas fa-headset text-6xl text-main-blue mb-4"></i>
+
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Precisa de Ajuda?</h2>
+
+                    <p class="text-gray-600 mb-6">A nossa equipa está pronta para o ajudar. Entre em contacto através de um dos canais abaixo.</p>
+
+                    <a href="https://wa.me/5534993034169?text=Olá,%20preciso%20de%20ajuda%20com%20o%20app%20Vaga%20Certa." target="_blank" class="w-full flex items-center justify-center p-4 bg-green-500 text-white rounded-lg font-bold text-lg shadow-md hover:bg-green-600 transition-colors mb-4">
+
+                        <i class="fab fa-whatsapp mr-3"></i> Contactar via WhatsApp
+
+                    </a>
+
+                    <a href="mailto:fernandohenri3@gmail.com" target="_blank" class="w-full flex items-center justify-center p-4 bg-gray-200 text-gray-800 rounded-lg font-bold">
+
+                       <i class="fas fa-envelope mr-3"></i> Enviar E-mail para Fernando
+
+                    </a>
+
+
+
+                    <div class="mt-8 text-left">
+
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Perguntas Frequentes</h3>
+
+                         <div class="space-y-2">
+
+                             <details class="bg-white p-3 rounded-lg shadow-sm">
+
+                                 <summary class="font-semibold cursor-pointer">Como reservo uma vaga?</summary>
+
+                                 <p class="mt-2 text-sm text-gray-600">No ecrã "Procurar", escolha um estacionamento, clique em "Reservar", e depois toque numa vaga verde disponível no mapa.</p>
+
+                             </details>
+
+                             <details class="bg-white p-3 rounded-lg shadow-sm">
+
+                                 <summary class="font-semibold cursor-pointer">Como adiciono um veículo?</summary>
+
+                                 <p class="mt-2 text-sm text-gray-600">Vá a Definições > Meus Veículos e preencha os dados para adicionar um novo veículo à sua conta.</p>
+
+                             </details>
+
+                         </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- ======================= Admin Dashboard Screen (IMPROVED) ======================= -->
+
+            <section id="admin-dashboard-screen" class="screen hidden flex flex-col bg-gray-50">
+
+                 <div class="p-4 bg-white shadow-md flex justify-between items-center sticky top-0 z-10">
+
+                    <h1 class="text-2xl font-bold text-main-blue">Dashboard</h1>
+
+                    <button onclick="logout()" class="text-main-blue font-semibold">Sair</button>
+
+                </div>
+
+                <div class="p-4 space-y-4">
+
+                    <!-- Metrics Cards -->
+
+                    <div class="grid grid-cols-2 gap-4">
+
+                        <div class="bg-green-100 p-4 rounded-lg shadow">
+
+                            <p class="text-sm font-medium text-green-800">Faturação Hoje</p>
+
+                            <p id="admin-today-revenue" class="text-2xl font-bold text-green-900">R$ 0,00</p>
+
+                        </div>
+
+                        <div class="bg-blue-100 p-4 rounded-lg shadow">
+
+                             <p class="text-sm font-medium text-blue-800">Ocupação Atual</p>
+
+                            <p id="admin-occupancy-rate" class="text-2xl font-bold text-blue-900">0%</p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Recent Activity -->
+
+                    <div>
+
+                        <h2 class="text-lg font-semibold text-gray-700 my-2">Atividade Recente</h2>
+
+                        <div id="admin-recent-activity" class="space-y-2 max-h-48 overflow-y-auto">
+
+                           <p class="text-center text-gray-500 p-4">Nenhuma atividade recente.</p>
+
+                        </div>
+
+                    </div>
+
+                     <!-- Occupancy per Lot -->
+
+                    <div>
+
+                        <h2 class="text-lg font-semibold text-gray-700 my-2">Ocupação por Estacionamento</h2>
+
+                        <div id="admin-lot-occupancy" class="space-y-2">
+
+                           <!-- Data will be injected here -->
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <nav class="bottom-nav admin-nav">
+
+                    <div onclick="showScreen('admin-dashboard-screen')" class="nav-item active"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+
+                    <div onclick="showScreen('admin-manage-lots-screen')" class="nav-item"><i class="fas fa-parking"></i> Estacionamentos</div>
+
+                    <div onclick="showScreen('admin-users-screen')" class="nav-item"><i class="fas fa-users"></i> Utilizadores</div>
+
+                    <div onclick="showScreen('admin-reports-screen')" class="nav-item"><i class="fas fa-chart-line"></i> Relatórios</div>
+
+                </nav>
+
+            </section>
+
+            
+
+            <!-- ======================= Admin Manage Lots Screen (NEW) ======================= -->
+
+            <section id="admin-manage-lots-screen" class="screen hidden flex flex-col bg-gray-50">
+
+                 <div class="p-4 bg-white shadow-md flex justify-between items-center sticky top-0 z-10">
+
+                    <h1 class="text-2xl font-bold text-main-blue">Meus Estacionamentos</h1>
+
+                     <button onclick="logout()" class="text-main-blue font-semibold">Sair</button>
+
+                </div>
+
+                <div class="p-4" id="admin-parking-lot-list"></div>
+
+                 <nav class="bottom-nav admin-nav">
+
+                    <div onclick="showScreen('admin-dashboard-screen')" class="nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+
+                    <div onclick="showScreen('admin-manage-lots-screen')" class="nav-item active"><i class="fas fa-parking"></i> Estacionamentos</div>
+
+                    <div onclick="showScreen('admin-users-screen')" class="nav-item"><i class="fas fa-users"></i> Utilizadores</div>
+
+                    <div onclick="showScreen('admin-reports-screen')" class="nav-item"><i class="fas fa-chart-line"></i> Relatórios</div>
+
+                </nav>
+
+            </section>
+
+            
+
+            <!-- ======================= Admin Lot Edit Screen (NEW) ======================= -->
+
+            <section id="admin-lot-edit-screen" class="screen hidden flex flex-col bg-gray-50">
+
+                <div class="p-4 bg-white shadow-md flex items-center sticky top-0 z-10">
+
+                    <button onclick="showScreen('admin-manage-lots-screen')" class="text-main-blue text-2xl mr-4"><i class="fas fa-arrow-left"></i></button>
+
+                    <h1 id="admin-edit-lot-title" class="text-xl font-bold text-main-blue">Editar Estacionamento</h1>
+
+                </div>
+
+                <div class="p-6 space-y-4">
+
+                    <input type="hidden" id="admin-edit-lot-id">
+
+                    <div>
+
+                        <label class="text-sm font-medium text-gray-600">Nome do Estacionamento</label>
+
+                        <input id="admin-edit-lot-name" type="text" class="w-full p-3 mt-1 border-2 border-gray-200 rounded-lg">
+
+                    </div>
+
+                    <div>
+
+                        <label class="text-sm font-medium text-gray-600">Morada</label>
+
+                        <input id="admin-edit-lot-address" type="text" class="w-full p-3 mt-1 border-2 border-gray-200 rounded-lg">
+
+                    </div>
+
+                    <div>
+
+                        <label class="text-sm font-medium text-gray-600">Preço por Hora (R$)</label>
+
+                        <input id="admin-edit-lot-price" type="number" step="0.50" class="w-full p-3 mt-1 border-2 border-gray-200 rounded-lg">
+
+                    </div>
+
+                     <button onclick="saveLotChanges()" class="btn-primary w-full mt-6 py-3">Salvar Alterações</button>
+
+                </div>
+
+            </section>
+
+            
+
+            <!-- ======================= Admin Users Screen (NEW) ======================= -->
+
+            <section id="admin-users-screen" class="screen hidden flex flex-col bg-gray-50">
+
+                <div class="p-4 bg-white shadow-md sticky top-0 z-10">
+
+                    <h1 class="text-2xl font-bold text-main-blue text-center">Gerir Utilizadores</h1>
+
+                </div>
+
+                <div id="admin-user-list" class="p-4 space-y-3"></div>
+
+                 <nav class="bottom-nav admin-nav">
+
+                    <div onclick="showScreen('admin-dashboard-screen')" class="nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+
+                    <div onclick="showScreen('admin-manage-lots-screen')" class="nav-item"><i class="fas fa-parking"></i> Estacionamentos</div>
+
+                    <div onclick="showScreen('admin-users-screen')" class="nav-item active"><i class="fas fa-users"></i> Utilizadores</div>
+
+                    <div onclick="showScreen('admin-reports-screen')" class="nav-item"><i class="fas fa-chart-line"></i> Relatórios</div>
+
+                </nav>
+
+            </section>
+
+
+
+            <!-- ======================= Admin Reports Screen (NEW) ======================= -->
+
+            <section id="admin-reports-screen" class="screen hidden flex flex-col bg-gray-50">
+
+                 <div class="p-4 bg-white shadow-md sticky top-0 z-10">
+
+                    <h1 class="text-2xl font-bold text-main-blue text-center">Relatórios Financeiros</h1>
+
+                </div>
+
+                <div class="p-4 space-y-4">
+
+                    <div class="bg-white p-4 rounded-lg shadow">
+
+                        <p class="text-sm font-medium text-gray-600">Faturação Total (Simulação)</p>
+
+                        <p id="admin-total-revenue" class="text-3xl font-bold text-green-700">R$ 0,00</p>
+
+                    </div>
+
+                     <div>
+
+                        <label for="report-filter-lot" class="text-sm font-medium text-gray-600">Filtrar por Estacionamento</label>
+
+                        <select id="report-filter-lot" onchange="renderFinancialReports()" class="w-full p-3 mt-1 border-2 border-gray-200 rounded-lg"></select>
+
+                    </div>
+
+                    <div>
+
+                        <h2 class="text-lg font-semibold text-gray-700 my-2">Últimas Transações</h2>
+
+                        <div id="admin-transactions-list" class="space-y-2 max-h-96 overflow-y-auto"></div>
+
+                    </div>
+
+                </div>
+
+                 <nav class="bottom-nav admin-nav">
+
+                    <div onclick="showScreen('admin-dashboard-screen')" class="nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+
+                    <div onclick="showScreen('admin-manage-lots-screen')" class="nav-item"><i class="fas fa-parking"></i> Estacionamentos</div>
+
+                    <div onclick="showScreen('admin-users-screen')" class="nav-item"><i class="fas fa-users"></i> Utilizadores</div>
+
+                    <div onclick="showScreen('admin-reports-screen')" class="nav-item active"><i class="fas fa-chart-line"></i> Relatórios</div>
+
+                </nav>
+
+            </section>
+
+
+
+
+
+            <!-- ======================= Admin Lot Management Screen ======================= -->
+
+            <section id="admin-lot-management-screen" class="screen hidden flex flex-col">
+
+                <div class="p-4 bg-white shadow-md flex justify-between items-center z-10">
+
+                    <button onclick="showScreen('admin-manage-lots-screen');" class="text-main-blue text-2xl" aria-label="Voltar"><i class="fas fa-arrow-left"></i></button>
+
+                    <div class="text-center">
+
+                        <h1 id="admin-map-title" class="text-xl font-bold text-main-blue">Gerir Vagas</h1>
+
+                        <p id="admin-map-subtitle" class="text-sm text-gray-500">Toque numa vaga para alterar o estado</p>
+
+                    </div>
+
+                    <button id="admin-map-toggle-button" onclick="toggleMapView('admin')" class="text-main-blue text-2xl" aria-label="Modo Foto"><i class="fas fa-camera"></i></button>
+
+                </div>
+
+                <div class="flex-grow relative overflow-hidden bg-gray-700">
+
+                     <div id="admin-map-screen-viewport" class="absolute inset-0 w-full h-full map-viewport">
+
+                        <img id="admin-map-screen-bg-image" src="" alt="Mapa do estacionamento" class="absolute top-0 left-0 w-full h-full object-cover">
+
+                        <div id="admin-spots-container" class="relative w-full h-full"></div>
+
+                    </div>
+
+                    <img id="admin-map-screen-real-photo" src="" alt="Foto do Estacionamento" class="absolute inset-0 w-full h-full object-contain bg-black hidden">
+
+                     <div class="absolute bottom-4 right-4 flex flex-col space-y-2 z-10">
+
+                        <button onclick="zoomMap('admin-map-screen-viewport', 1.25)" class="w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full shadow-lg flex items-center justify-center text-main-blue text-xl font-bold">+</button>
+
+                        <button onclick="zoomMap('admin-map-screen-viewport', 1 / 1.25)" class="w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full shadow-lg flex items-center justify-center text-main-blue text-xl font-bold">-</button>
+
+                        <button onclick="recenterMap('admin-map-screen-viewport')" class="w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full shadow-lg flex items-center justify-center text-main-blue"><i class="fas fa-crosshairs"></i></button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            
+
+            <!-- ======================= Photo View Screen (NEW) ======================= -->
+
+            <section id="photo-view-screen" class="screen hidden flex flex-col bg-black" style="padding-bottom: 0;">
+
+                <div class="p-4 bg-black/50 backdrop-blur-sm flex items-center sticky top-0 z-10">
+
+                    <button id="photo-view-back-btn" class="text-white text-2xl mr-4"><i class="fas fa-arrow-left"></i></button>
+
+                    <h1 id="photo-view-title" class="text-xl font-bold text-white truncate">Foto do Local</h1>
+
+                </div>
+
+                <div class="flex-grow flex items-center justify-center p-2">
+
+                    <img id="photo-view-image" src="" alt="Foto do estacionamento" class="max-w-full max-h-full object-contain">
+
+                </div>
+
+            </section>
+
+
+
+            <!-- Floating Action Button -->
+
+            <div id="fab-support" class="fab hidden" onclick="openSupportScreen()">
+
+                <i class="fas fa-headset"></i>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    
+
+    <!-- ======================= Modals ======================= -->
+
+    <div id="confirmation-modal" class="modal-overlay">
+
+        <div class="modal-content bg-white rounded-lg shadow-xl p-6 w-10/12 text-center">
+
+            <h2 class="text-2xl font-bold text-main-blue mb-2">Confirmar Reserva</h2>
+
+            <p class="text-gray-700 mb-6">Deseja reservar a <span id="spot-id-text" class="font-bold"></span>?</p>
+
+            <div class="flex justify-center space-x-4">
+
+                <button onclick="closeModal('confirmation-modal')" class="bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-full">Cancelar</button>
+
+                <button onclick="confirmReservation()" class="bg-green-500 text-white font-bold py-2 px-6 rounded-full">Confirmar</button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div id="forgot-password-modal" class="modal-overlay">
+
+        <div class="modal-content bg-white rounded-lg shadow-xl p-6 w-10/12 text-center">
+
+            <h2 class="text-2xl font-bold text-main-blue mb-2">Recuperar Palavra-passe</h2>
+
+            <p class="text-gray-600 mb-4">Digite o seu e-mail para enviarmos um link de recuperação.</p>
+
+            <input id="recovery-email" type="email" placeholder="Seu e-mail" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-light-blue mb-4">
+
+            <div class="flex justify-center space-x-4">
+
+                <button onclick="closeModal('forgot-password-modal')" class="bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-full">Cancelar</button>
+
+                <button onclick="handleRecovery()" class="bg-main-blue text-white font-bold py-2 px-6 rounded-full">Enviar</button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    
+
+    <!-- Admin Spot Info Modal (NEW) -->
+
+    <div id="admin-spot-info-modal" class="modal-overlay">
+
+        <div class="modal-content bg-white rounded-lg shadow-xl p-6 w-11/12 text-left">
+
+            <div class="flex justify-between items-center mb-4">
+
+                 <h2 class="text-2xl font-bold text-main-blue">Detalhes da Vaga <span id="admin-spot-id" class="font-bold"></span></h2>
+
+                 <button onclick="closeModal('admin-spot-info-modal')" class="text-gray-500 text-2xl">&times;</button>
+
+            </div>
+
+            <div class="space-y-3 text-gray-700">
+
+                <p><strong>Utilizador:</strong> <span id="admin-spot-user"></span></p>
+
+                <p><strong>Veículo:</strong> <span id="admin-spot-vehicle-model"></span></p>
+
+                <p><strong>Matrícula:</strong> <span id="admin-spot-vehicle-plate"></span></p>
+
+                <p><strong>Chegada:</strong> <span id="admin-spot-arrival"></span></p>
+
+            </div>
+
+            <div class="mt-6 flex justify-end">
+
+                <button onclick="freeUpSpot()" class="bg-red-500 text-white font-bold py-2 px-6 rounded-full">Liberar Vaga</button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+
+    <!-- Toast Notification Container -->
+
+    <div id="toast-container"></div>
+
+
+
+    <script>
+
+        let selectedLotId = null;
+
+        let selectedSpotId = null;
+
+        let currentUser = null;
+
+        let lastUserScreen = 'welcome-screen';
+
+        let lastAdminScreen = 'admin-dashboard-screen';
+
+
+
+        // --- Mock User & Parking Data ---
+
+        let users = [
+
+            { id: 1, name: 'Admin', email: 'admin@vaga.com', password: 'admin', role: 'admin', cpf: '000.000.000-00', phone: '(00) 00000-0000', photoUrl: 'https://placehold.co/128x128/1f2937/FFFFFF?text=A', vehicles: [], isBlocked: false },
+
+            { id: 2, name: 'João Silva', email: 'joao@email.com', password: '123', role: 'user', cpf: '111.111.111-11', phone: '(11) 11111-1111', photoUrl: 'https://placehold.co/128x128/42a5f5/FFFFFF?text=J', vehicles: [{ model: 'Honda Civic', plate: 'BRA2E19' }], isBlocked: false },
+
+            { id: 3, name: 'Maria Souza', email: 'maria@email.com', password: '123', role: 'user', cpf: '222.222.222-22', phone: '(22) 22222-2222', photoUrl: 'https://placehold.co/128x128/f472b6/FFFFFF?text=M', vehicles: [{ model: 'Fiat Strada', plate: 'MER1C00' }], isBlocked: false }
+
+        ];
+
+
+
+        let parkingLotsData = [
+
+            {
+
+                id: 1, name: 'Estacionamento Central', address: 'Rua 7 de Setembro, 90', distance: '200m', lat: 40, lng: 30, adminId: 1, pricePerHour: 5.00,
+
+                mapImage: 'https://i.imgur.com/uR5Y7h5.png',
+
+                realPhotoUrl: 'https://images.unsplash.com/photo-1588117367311-b0a66d213b38?q=80&w=1935&auto=format&fit=crop',
+
+                gmapsLink: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3742.66245369658!2d-46.51866332386992!3d-18.59103898257855!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ae8b375d753b05%3A0x736c342c23c52e1!2sR.%20Sete%20de%20Setembro%2C%2090%20-%20Centro%2C%20Patos%20de%20Minas%20-%20MG%2C%2038700-146!5e1!3m2!1spt-BR!2sbr!4v1729181163148!5m2!1spt-BR!2sbr',
+
+                spots: [
+
+                    { id: 'A1', initialAvailable: true, style: 'top: 25%; left: 18%; transform: rotate(25deg);' }, 
+
+                    { id: 'A2', initialAvailable: true, style: 'top: 28%; left: 24%; transform: rotate(25deg);' },
+
+                    { id: 'A3', initialAvailable: false, style: 'top: 31%; left: 30%; transform: rotate(25deg);', reservation: { userId: 2, vehicle: { model: 'Honda Civic', plate: 'BRA2E19' }, arrivalTime: '2025-10-16T09:15:00' }}, 
+
+                    { id: 'A4', initialAvailable: true, style: 'top: 34%; left: 36%; transform: rotate(25deg);' },
+
+                ]
+
+            },
+
+            {
+
+                id: 2, name: 'Estacionamento Major Gote', address: 'R. Maj. Gote, 808', distance: '350m', lat: 60, lng: 50, adminId: 1, pricePerHour: 4.50,
+
+                mapImage: 'https://i.imgur.com/A6p4V2f.png',
+
+                realPhotoUrl: 'https://images.unsplash.com/photo-1543361483-9397a73c3b47?q=80&w=2070&auto=format&fit=crop',
+
+                gmapsLink: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3742.66245369658!2d-46.51866332386992!3d-18.59103898257855!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ae8a8678555555%3A0x89953223f833075c!2sR.%20Maj.%20Gote%2C%20808%20-%20Centro%2C%20Patos%20de%20Minas%20-%20MG%2C%2038700-001!5e1!3m2!1spt-BR!2sbr!4v1729181293321!5m2!1spt-BR!2sbr',
+
+                spots: [
+
+                    { id: 'G1', initialAvailable: true, style: 'top: 20%; left: 15%;' }, 
+
+                    { id: 'G2', initialAvailable: true, style: 'top: 20%; left: 25%;' },
+
+                    { id: 'G3', initialAvailable: false, style: 'top: 20%; left: 35%;', reservation: { userId: 3, vehicle: { model: 'Fiat Strada', plate: 'MER1C00' }, arrivalTime: '2025-10-16T10:05:00' } }
+
+                ]
+
+            },
+
+            {
+
+                id: 3, name: 'Estacionamento Marculino', address: 'Rua Dr. Marculino, 396', distance: '500m', lat: 75, lng: 25, adminId: 2, pricePerHour: 6.00,
+
+                mapImage: 'https://i.imgur.com/S5T2x1j.png',
+
+                realPhotoUrl: 'https://images.unsplash.com/photo-1520024453472-0a8c2f2e4a8a?q=80&w=1974&auto=format&fit=crop',
+
+                gmapsLink: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3742.66245369658!2d-46.51866332386992!3d-18.59103898257855!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ae8b375d753b05%3A0x101035b340082c5a!2sRua%20Doutor%20Marcolino%2C%20396%20-%20Centro%2C%20Patos%20de%20Minas%20-%20MG%2C%2038700-142!5e1!3m2!1spt-BR!2sbr!4v1729181347526!5m2!1spt-BR!2sbr',
+
+                spots: [
+
+                     { id: 'S1', initialAvailable: true, style: 'top: 15%; left: 70%; transform: rotate(-15deg);' }
+
+                ]
+
+            },
+
+            {
+
+                id: 4, name: 'Estacionamento Unipam', address: 'Av. Juscelino Kubitschek', distance: '1.2km', lat: 20, lng: 80, adminId: 2, pricePerHour: 3.00,
+
+                mapImage: 'https://i.imgur.com/A6p4V2f.png',
+
+                realPhotoUrl: 'https://images.unsplash.com/photo-1565538332924-c100ed_72702?q=80&w=2070&auto=format&fit=crop',
+
+                gmapsLink: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3742.156033878782!2d-46.5079635238695!3d-18.60153578255407!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ae8a6619615555%3A0x8a9e6e4a2a1b9f7a!2sEstacionamento%20UNIPAM!5e1!3m2!1spt-BR!2sbr!4v1729182393278!5m2!1spt-BR!2sbr',
+
+                spots: [
+
+                     { id: 'U1', initialAvailable: true, style: 'top: 15%; left: 70%; transform: rotate(-15deg);' },
+
+                     { id: 'U2', initialAvailable: false, style: 'top: 20%; left: 65%; transform: rotate(-15deg);', reservation: { userId: 2, vehicle: { model: 'Honda Civic', plate: 'BRA2E19' }, arrivalTime: '2025-10-17T11:45:00' }},
+
+                ]
+
+            }
+
+        ];
+
+
+
+        let transactions = [];
+
+
+
+        parkingLotsData.forEach(lot => {
+
+            if (lot.spots) {
+
+                lot.spots.forEach(spot => { 
+
+                    spot.available = spot.initialAvailable; 
+
+                    if (!spot.available && spot.reservation) {
+
+                        spot.reservation.endTime = null;
+
+                        spot.reservation.totalPaid = 0;
+
+                    }
+
+                });
+
+                lot.totalSpots = lot.spots.length;
+
+            }
+
+        });
+
+
+
+        // --- Navigation ---
+
+        const initializedMaps = new Set();
+
+
+
+        function showScreen(screenId) {
+
+            const fab = document.getElementById('fab-support');
+
+            const allScreens = document.querySelectorAll('.screen');
+
+            
+
+            let currentScreenId;
+
+            allScreens.forEach(screen => {
+
+                if(!screen.classList.contains('hidden')) currentScreenId = screen.id;
+
+                screen.classList.add('hidden');
+
+            });
+
+
+
+            const newScreen = document.getElementById(screenId);
+
+            newScreen.classList.remove('hidden');
+
+
+
+            // Store the last screen ID BEFORE potentially navigating to support
+
+             if (currentUser && currentScreenId && screenId !== 'support-screen') {
+
+                if (currentUser.role === 'admin' && currentScreenId.startsWith('admin-')) {
+
+                    lastAdminScreen = currentScreenId;
+
+                } else if (currentUser.role === 'user' && !currentScreenId.startsWith('admin-')) {
+
+                    lastUserScreen = currentScreenId;
+
+                }
+
+            }
+
+            
+
+            updateBottomNav(screenId);
+
+
+
+            fab.classList.toggle('hidden', screenId === 'login-screen' || screenId === 'register-screen');
+
+
+
+            const mapIds = ['map-screen-viewport', 'admin-map-screen-viewport'];
+
+            mapIds.forEach(id => {
+
+                // CORRECTION: Check if element exists before initializing
+
+                if (screenId.includes(id.split('-')[0]) && !initializedMaps.has(id) && document.getElementById(id)) {
+
+                     setTimeout(() => {
+
+                        initPanZoom(id);
+
+                        initializedMaps.add(id);
+
+                    }, 50); // Delay initialization slightly
+
+                }
+
+            });
+
+        }
+
+
+
+        function updateBottomNav(activeScreenId) {
+
+            const userNavs = document.querySelectorAll('.bottom-nav:not(.admin-nav)');
+
+            const adminNavs = document.querySelectorAll('.admin-nav');
+
+
+
+            userNavs.forEach(nav => {
+
+                const homeLink = nav.querySelector('.nav-item:nth-child(1)');
+
+                const searchLink = nav.querySelector('.nav-item:nth-child(2)');
+
+                const settingsLink = nav.querySelector('.nav-item:nth-child(3)');
+
+                [homeLink, searchLink, settingsLink].forEach(link => link.classList.remove('active'));
+
+
+
+                if (activeScreenId === 'welcome-screen') homeLink.classList.add('active');
+
+                else if (['home-screen', 'gmaps-view-screen', 'map-screen'].includes(activeScreenId)) searchLink.classList.add('active');
+
+                else if (activeScreenId.includes('settings') || activeScreenId.includes('profile') || activeScreenId.includes('vehicles') || activeScreenId.includes('notifications') || activeScreenId === 'support-screen') settingsLink.classList.add('active');
+
+            });
+
+            
+
+            adminNavs.forEach(nav => {
+
+                const dashLink = nav.querySelector('.nav-item:nth-child(1)');
+
+                const lotsLink = nav.querySelector('.nav-item:nth-child(2)');
+
+                const usersLink = nav.querySelector('.nav-item:nth-child(3)');
+
+                const reportsLink = nav.querySelector('.nav-item:nth-child(4)');
+
+                [dashLink, lotsLink, usersLink, reportsLink].forEach(link => link.classList.remove('active'));
+
+
+
+                if(activeScreenId === 'admin-dashboard-screen') dashLink.classList.add('active');
+
+                else if(activeScreenId.includes('admin-manage-lots') || activeScreenId.includes('admin-lot-edit')) lotsLink.classList.add('active');
+
+                else if(activeScreenId === 'admin-users-screen') usersLink.classList.add('active');
+
+                else if(activeScreenId === 'admin-reports-screen') reportsLink.classList.add('active');
+
+            });
+
+        }
+
+        
+
+        // --- Modals & Toasts ---
+
+        function openModal(modalId) { document.getElementById(modalId).classList.add('visible'); }
+
+        function closeModal(modalId) { document.getElementById(modalId).classList.remove('visible'); }
+
+        function showToast(message, type = 'success') {
+
+            const container = document.getElementById('toast-container');
+
+            const toast = document.createElement('div');
+
+            toast.className = `toast ${type}`;
+
+            toast.textContent = message;
+
+            container.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 100);
+
+            setTimeout(() => {
+
+                toast.classList.remove('show');
+
+                setTimeout(() => toast.remove(), 500);
+
+            }, 3000);
+
+        }
+
+
+
+        // --- Login and Auth ---
+
+        function handleRegister() {
+
+            const name = document.getElementById('register-name').value;
+
+            const email = document.getElementById('register-email').value;
+
+            const password = document.getElementById('register-password').value;
+
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+
+            const cpf = document.getElementById('register-cpf').value;
+
+            const phone = document.getElementById('register-phone').value;
+
+            const isAdmin = document.getElementById('admin-toggle').checked;
+
+            const photoFile = document.getElementById('profile-pic-upload').files[0];
+
+
+
+            if (!name || !email || !password || !cpf || !phone) return showToast('Preencha todos os campos.', 'error');
+
+            if (password !== confirmPassword) return showToast('As palavras-passe não coincidem.', 'error');
+
+            if (users.find(u => u.email === email)) return showToast('Este e-mail já está registado.', 'error');
+
+
+
+            const newUser = {
+
+                id: users.length + 1,
+
+                name, email, password, cpf, phone,
+
+                role: isAdmin ? 'admin' : 'user', 
+
+                photoUrl: photoFile ? URL.createObjectURL(photoFile) : `https://placehold.co/128x128/42a5f5/FFFFFF?text=${name.charAt(0)}`,
+
+                vehicles: [], isBlocked: false
+
+            };
+
+            users.push(newUser);
+
+            showToast('Conta criada com sucesso!', 'success');
+
+            document.getElementById('login-email').value = email; // Pre-fill email for login
+
+            showScreen('login-screen');
+
+        }
+
+
+
+
+
+        function handleLogin() {
+
+            const email = document.getElementById('login-email').value;
+
+            const password = document.getElementById('login-password').value;
+
+            const button = document.getElementById('login-button');
+
+            const text = button.querySelector('.button-text');
+
+            const spinner = button.querySelector('.spinner');
+
+
+
+            if (!email || !password) return showToast('Preencha todos os campos.', 'error');
+
+            
+
+            text.classList.add('hidden');
+
+            spinner.classList.remove('hidden');
+
+            button.disabled = true;
+
+
+
+            setTimeout(() => {
+
+                const foundUser = users.find(u => u.email === email && u.password === password);
+
+                
+
+                text.classList.remove('hidden');
+
+                spinner.classList.add('hidden');
+
+                button.disabled = false;
+
+
+
+                if (foundUser) {
+
+                    if(foundUser.isBlocked) return showToast('A sua conta foi bloqueada.', 'error');
+
+
+
+                    currentUser = foundUser;
+
+                    if (currentUser.role === 'admin') {
+
+                        renderAdminDashboard();
+
+                        showScreen('admin-dashboard-screen');
+
+                    } else {
+
+                        document.getElementById('welcome-user-name').textContent = currentUser.name.split(' ')[0];
+
+                        document.getElementById('welcome-user-pic').src = currentUser.photoUrl;
+
+                        renderParkingLots();
+
+                        loadProfileData();
+
+                        loadVehicleData();
+
+                        showScreen('welcome-screen');
+
+                    }
+
+                } else {
+
+                    showToast('E-mail ou palavra-passe inválidos.', 'error');
+
+                }
+
+            }, 1000);
+
+        }
+
+        
+
+        function handleRecovery() {
+
+            const email = document.getElementById('recovery-email').value;
+
+            if (email.trim() === '' || !email.includes('@')) return showToast('Por favor, insira um e-mail válido.', 'error');
+
+            closeModal('forgot-password-modal');
+
+            showToast('Link de recuperação enviado!', 'success');
+
+        }
+
+
+
+        function logout() {
+
+            resetAllSpotsState();
+
+            currentUser = null;
+
+            document.getElementById('login-email').value = '';
+
+            document.getElementById('login-password').value = '';
+
+            showScreen('login-screen');
+
+        }
+
+
+
+        // --- Parking Lot Logic (User) ---
+
+        function renderParkingLots(filter = '') {
+
+            const listContainer = document.getElementById('parking-lot-list');
+
+            listContainer.innerHTML = ''; 
+
+
+
+            const filteredData = parkingLotsData.filter(lot =>
+
+                lot.name.toLowerCase().includes(filter.toLowerCase()) ||
+
+                lot.address.toLowerCase().includes(filter.toLowerCase())
+
+            );
+
+
+
+            if (filteredData.length === 0) {
+
+                listContainer.innerHTML = `<p class="text-center text-gray-500 mt-8">Nenhum estacionamento encontrado.</p>`;
+
+                return;
+
+            }
+
+
+
+            filteredData.forEach(lot => {
+
+                lot.availableSpots = lot.spots.filter(s => s.available).length;
+
+                const isAvailable = lot.availableSpots > 0;
+
+                
+
+                const lotDiv = document.createElement('div');
+
+                lotDiv.className = 'bg-white rounded-lg shadow-sm p-4 parking-lot-item';
+
+                lotDiv.dataset.lotId = lot.id;
+
+
+
+                lotDiv.innerHTML = `
+
+                    <div class="flex justify-between items-start">
+
+                        <div>
+
+                            <h3 class="font-bold text-lg text-gray-800">${lot.name}</h3>
+
+                            <p class="text-sm text-gray-500">${lot.address}</p>
+
+                        </div>
+
+                        <span class="font-bold text-sm text-gray-500">${lot.distance}</span>
+
+                    </div>
+
+                    <div class="flex justify-between items-center mt-4">
+
+                        <span class="font-semibold text-sm px-3 py-1 rounded-full ${isAvailable ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${isAvailable ? 'Disponível' : 'Lotado'}</span>
+
+                        <div class="space-x-2">
+
+                            <button class="bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded-full text-sm view-map-btn">Ver no Mapa</button>
+
+                            <button class="text-white font-bold py-2 px-4 rounded-full text-sm reserve-btn ${isAvailable ? 'bg-main-blue' : 'bg-gray-400 cursor-not-allowed'}" ${!isAvailable ? 'disabled' : ''}>
+
+                                ${isAvailable ? 'Reservar' : 'Lotado'}
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+                listContainer.appendChild(lotDiv);
+
+            });
+
+        }
+
+        
+
+        function filterParkingLots() {
+
+            const searchTerm = document.getElementById('search-bar').value;
+
+            renderParkingLots(searchTerm);
+
+        }
+
+
+
+        function selectParkingLot(lotId) {
+
+            const lot = parkingLotsData.find(p => p.id == lotId);
+
+            if (lot) {
+
+                selectedLotId = lot.id;
+
+                document.getElementById('map-title').innerText = lot.name;
+
+                document.getElementById('map-screen-bg-image').src = lot.mapImage;
+
+                document.getElementById('map-screen-real-photo').src = lot.realPhotoUrl;
+
+                document.getElementById('map-screen-viewport').classList.remove('hidden');
+
+                document.getElementById('map-screen-real-photo').classList.add('hidden');
+
+                document.getElementById('user-map-toggle-button').innerHTML = '<i class="fas fa-camera"></i>';
+
+                generateSpotsForLot(lot, 'user');
+
+                recenterMap('map-screen-viewport');
+
+                showScreen('map-screen');
+
+            }
+
+        }
+
+        
+
+        function showGmapsView(lotId) {
+
+            const lot = parkingLotsData.find(p => p.id == lotId);
+
+            if (lot && lot.gmapsLink) {
+
+                document.getElementById('gmaps-title').textContent = lot.name;
+
+                document.getElementById('gmaps-iframe').src = lot.gmapsLink;
+
+                showScreen('gmaps-view-screen');
+
+            } else {
+
+                showToast('Localização não disponível.', 'error');
+
+            }
+
+        }
+
+
+
+        function toggleMapView(mode) {
+
+            const isUser = mode === 'user';
+
+            const viewport = document.getElementById(isUser ? 'map-screen-viewport' : 'admin-map-screen-viewport');
+
+            const realPhoto = document.getElementById(isUser ? 'map-screen-real-photo' : 'admin-map-screen-real-photo');
+
+            const button = document.getElementById(isUser ? 'user-map-toggle-button' : 'admin-map-toggle-button');
+
+            const subtitle = document.getElementById(isUser ? 'map-subtitle' : 'admin-map-subtitle');
+
+
+
+            if(viewport.classList.contains('hidden')) {
+
+                // Switch to map view
+
+                viewport.classList.remove('hidden');
+
+                realPhoto.classList.add('hidden');
+
+                button.innerHTML = '<i class="fas fa-camera"></i>';
+
+                subtitle.textContent = isUser ? 'Toque numa vaga verde para reservar' : 'Toque numa vaga para alterar o estado';
+
+            } else {
+
+                // Switch to photo view
+
+                viewport.classList.add('hidden');
+
+                realPhoto.classList.remove('hidden');
+
+                button.innerHTML = '<i class="fas fa-map-location-dot"></i>';
+
+                subtitle.textContent = 'Foto real do estacionamento';
+
+            }
+
+        }
+
+
+
+        // --- Interactive Map Logic ---
+
+        function generateSpotsForLot(lot, mode = 'user') {
+
+            const isUser = mode === 'user';
+
+            const container = document.getElementById(isUser ? 'spots-container' : 'admin-spots-container');
+
+            container.innerHTML = '';
+
+            if (!lot.spots) return;
+
+
+
+            lot.spots.forEach(spot => {
+
+                const spotDiv = document.createElement('div');
+
+                spotDiv.id = `${mode}-spot-${spot.id}`;
+
+                spotDiv.className = `parking-spot ${spot.available ? 'available' : 'occupied'}`;
+
+                spotDiv.style.cssText = spot.style;
+
+                spotDiv.innerText = spot.id;
+
+
+
+                if (isUser && spot.available) {
+
+                    spotDiv.onclick = () => openConfirmationModal(lot.id, spot.id);
+
+                } else if (!isUser) {
+
+                    spotDiv.onclick = () => handleAdminSpotClick(lot.id, spot.id);
+
+                }
+
+                container.appendChild(spotDiv);
+
+            });
+
+        }
+
+
+
+        function openConfirmationModal(lotId, spotId) {
+
+            selectedLotId = lotId;
+
+            selectedSpotId = spotId;
+
+            document.getElementById('spot-id-text').innerText = `Vaga ${spotId}`;
+
+            openModal('confirmation-modal');
+
+        }
+
+        
+
+        function confirmReservation() {
+
+            if (selectedLotId && selectedSpotId) {
+
+                const lot = parkingLotsData.find(p => p.id == selectedLotId);
+
+                const spot = lot.spots.find(s => s.id == selectedSpotId);
+
+                if (spot && spot.available) {
+
+                    spot.available = false;
+
+                    spot.reservation = { 
+
+                        userId: currentUser.id, 
+
+                        vehicle: { model: currentUser.vehicles[0]?.model || 'N/A', plate: currentUser.vehicles[0]?.plate || 'N/A' }, 
+
+                        arrivalTime: new Date().toISOString()
+
+                    };
+
+
+
+                    const spotElement = document.getElementById(`user-spot-${selectedSpotId}`);
+
+                    if (spotElement) {
+
+                        spotElement.classList.replace('available', 'occupied');
+
+                        spotElement.onclick = null;
+
+                    }
+
+                    closeModal('confirmation-modal');
+
+                    showToast(`Vaga ${selectedSpotId} reservada com sucesso!`);
+
+                } else {
+
+                    showToast('Vaga não está mais disponível.', 'error');
+
+                }
+
+                selectedLotId = null; selectedSpotId = null;
+
+            }
+
+        }
+
+
+
+        function resetAllSpotsState() {
+
+            parkingLotsData.forEach(lot => {
+
+                if (lot.spots) lot.spots.forEach(spot => { 
+
+                    spot.available = spot.initialAvailable; 
+
+                    if(spot.initialAvailable) {
+
+                        delete spot.reservation;
+
+                    }
+
+                });
+
+            });
+
+        }
+
+
+
+        // --- Settings Logic ---
+
+        function loadProfileData() {
+
+            if (currentUser) {
+
+                document.getElementById('profile-name').value = currentUser.name;
+
+                document.getElementById('profile-email').value = currentUser.email;
+
+                document.getElementById('profile-cpf').value = currentUser.cpf;
+
+                document.getElementById('profile-phone').value = currentUser.phone;
+
+                document.getElementById('profile-screen-pic').src = currentUser.photoUrl;
+
+            }
+
+        }
+
+        function loadVehicleData() {
+
+            if (!currentUser) return;
+
+            const list = document.getElementById('vehicle-list');
+
+            list.innerHTML = '';
+
+            if (currentUser.vehicles.length === 0) {
+
+                list.innerHTML = '<p class="text-center text-gray-500">Nenhum veículo adicionado.</p>';
+
+            } else {
+
+                currentUser.vehicles.forEach((v, index) => {
+
+                    list.innerHTML += `<div class="bg-white p-3 rounded-lg shadow-sm flex justify-between items-center"><span><b>${v.model}</b> - ${v.plate}</span><button onclick="removeVehicle(${index})" class="text-red-500"><i class="fas fa-trash"></i></button></div>`;
+
+                });
+
+            }
+
+        }
+
+        function addVehicle() {
+
+            const modelInput = document.getElementById('vehicle-model');
+
+            const plateInput = document.getElementById('vehicle-plate');
+
+            if (currentUser && modelInput.value && plateInput.value) {
+
+                currentUser.vehicles.push({ model: modelInput.value, plate: plateInput.value });
+
+                loadVehicleData();
+
+                modelInput.value = ''; plateInput.value = '';
+
+                showToast('Veículo adicionado!', 'success');
+
+            } else {
+
+                showToast('Preencha todos os campos.', 'error');
+
+            }
+
+        }
+
+        function removeVehicle(index) {
+
+            if(currentUser) {
+
+                currentUser.vehicles.splice(index, 1);
+
+                loadVehicleData();
+
+                showToast('Veículo removido.', 'success');
+
+            }
+
+        }
+
+        function previewProfilePic(event) {
+
+            const reader = new FileReader();
+
+            reader.onload = function(){
+
+                const output = document.getElementById('profile-pic-preview');
+
+                output.src = reader.result;
+
+            };
+
+            reader.readAsDataURL(event.target.files[0]);
+
+        }
+
+        
+
+        function openSupportScreen(){
+
+            const backBtn = document.getElementById('support-back-btn');
+
+            // Find current visible screen before navigating away
+
+            let currentVisibleScreenId = 'login-screen'; // Default fallback
+
+            document.querySelectorAll('.screen').forEach(screen => {
+
+                 if(!screen.classList.contains('hidden')) currentVisibleScreenId = screen.id;
+
+            });
+
+
+
+            if(currentUser.role === 'admin') {
+
+                backBtn.onclick = () => showScreen(currentVisibleScreenId); // Return to the exact screen
+
+            } else {
+
+                 backBtn.onclick = () => showScreen(currentVisibleScreenId); // Return to the exact screen
+
+            }
+
+            showScreen('support-screen');
+
+        }
+
+
+
+        // --- Admin Logic ---
+
+        function renderAdminDashboard() {
+
+            const adminLots = parkingLotsData.filter(lot => lot.adminId === currentUser.id);
+
+            let totalSpots = 0;
+
+            let occupiedSpots = 0;
+
+            const recentActivityContainer = document.getElementById('admin-recent-activity');
+
+            const lotOccupancyContainer = document.getElementById('admin-lot-occupancy');
+
+
+
+            recentActivityContainer.innerHTML = '';
+
+            lotOccupancyContainer.innerHTML = '';
+
+
+
+            let recentActivity = [];
+
+
+
+            adminLots.forEach(lot => {
+
+                const total = lot.spots.length;
+
+                const occupied = lot.spots.filter(s => !s.available).length;
+
+                totalSpots += total;
+
+                occupiedSpots += occupied;
+
+
+
+                const occupancy = total > 0 ? ((occupied / total) * 100).toFixed(0) : 0;
+
+                lotOccupancyContainer.innerHTML += `
+
+                    <div class="bg-white p-3 rounded-lg shadow-sm">
+
+                        <div class="flex justify-between items-center mb-1">
+
+                            <span class="font-bold text-gray-700">${lot.name}</span>
+
+                            <span class="text-sm font-semibold text-gray-600">${occupied}/${total}</span>
+
+                        </div>
+
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+
+                            <div class="bg-blue-600 h-2.5 rounded-full" style="width: ${occupancy}%"></div>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+
+
+                lot.spots.filter(s => !s.available && s.reservation).forEach(s => {
+
+                    recentActivity.push({lotName: lot.name, spot: s});
+
+                });
+
+            });
+
+
+
+            // Update metrics
+
+            const overallOccupancy = totalSpots > 0 ? ((occupiedSpots / totalSpots) * 100).toFixed(0) : 0;
+
+            document.getElementById('admin-occupancy-rate').textContent = `${overallOccupancy}%`;
+
+            
+
+            // Render recent activity
+
+            recentActivity.sort((a,b) => new Date(b.spot.reservation.arrivalTime) - new Date(a.spot.reservation.arrivalTime));
+
+            if(recentActivity.length === 0){
+
+                 recentActivityContainer.innerHTML = '<p class="text-center text-gray-500 p-4">Nenhuma atividade recente.</p>';
+
+            } else {
+
+                 recentActivity.slice(0, 5).forEach(activity => {
+
+                    recentActivityContainer.innerHTML += `
+
+                        <div class="bg-white p-2 rounded-lg text-sm">
+
+                            <p><span class="font-bold">${activity.spot.reservation.vehicle.plate || 'N/A'}</span> entrou na vaga ${activity.spot.id} (${activity.lotName})</p>
+
+                            <p class="text-xs text-gray-500">${new Date(activity.spot.reservation.arrivalTime).toLocaleString('pt-BR')}</p>
+
+                        </div>
+
+                    `;
+
+                });
+
+            }
+
+            renderFinancialReports();
+
+        }
+
+
+
+        function renderAdminManageLots() {
+
+            const container = document.getElementById('admin-parking-lot-list');
+
+            container.innerHTML = '';
+
+            const adminLots = parkingLotsData.filter(lot => lot.adminId === currentUser.id);
+
+
+
+            if (adminLots.length === 0) {
+
+                container.innerHTML = '<p class="text-center text-gray-500">Não gere nenhum estacionamento.</p>';
+
+                return;
+
+            }
+
+
+
+            adminLots.forEach(lot => {
+
+                container.innerHTML += `
+
+                    <div class="bg-white p-4 rounded-lg shadow-sm">
+
+                        <div class="flex justify-between items-center">
+
+                            <div>
+
+                                <h3 class="font-bold text-lg text-gray-800">${lot.name}</h3>
+
+                                <p class="text-sm text-gray-500">${lot.address}</p>
+
+                                <p class="text-sm font-semibold text-main-blue mt-1">Preço: R$ ${lot.pricePerHour.toFixed(2)}/hora</p>
+
+                            </div>
+
+                            <div class="flex flex-col space-y-2">
+
+                                <button class="bg-gray-200 text-gray-700 font-bold py-1 px-3 rounded-full text-xs" onclick="openLotEditScreen(${lot.id})">Editar</button>
+
+                                <button class="bg-main-blue text-white font-bold py-1 px-3 rounded-full text-xs" onclick="selectLotForManagement(${lot.id})">Gerir Vagas</button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+            });
+
+        }
+
+        
+
+        function openLotEditScreen(lotId){
+
+            const lot = parkingLotsData.find(p => p.id == lotId);
+
+            if(lot){
+
+                document.getElementById('admin-edit-lot-id').value = lot.id;
+
+                document.getElementById('admin-edit-lot-name').value = lot.name;
+
+                document.getElementById('admin-edit-lot-address').value = lot.address;
+
+                document.getElementById('admin-edit-lot-price').value = lot.pricePerHour;
+
+                document.getElementById('admin-edit-lot-title').textContent = `Editar ${lot.name}`;
+
+                showScreen('admin-lot-edit-screen');
+
+            }
+
+        }
+
+
+
+        function saveLotChanges(){
+
+            const lotId = document.getElementById('admin-edit-lot-id').value;
+
+            const lot = parkingLotsData.find(p => p.id == lotId);
+
+            if(lot){
+
+                lot.name = document.getElementById('admin-edit-lot-name').value;
+
+                lot.address = document.getElementById('admin-edit-lot-address').value;
+
+                lot.pricePerHour = parseFloat(document.getElementById('admin-edit-lot-price').value);
+
+                showToast('Alterações salvas com sucesso!', 'success');
+
+                renderAdminManageLots();
+
+                showScreen('admin-manage-lots-screen');
+
+            }
+
+        }
+
+        
+
+        function renderUserManagement(){
+
+            const container = document.getElementById('admin-user-list');
+
+            container.innerHTML = '';
+
+            const userClients = users.filter(u => u.role === 'user');
+
+
+
+            userClients.forEach(user => {
+
+                container.innerHTML += `
+
+                    <div class="bg-white p-3 rounded-lg shadow-sm flex items-center justify-between">
+
+                         <div class="flex items-center">
+
+                            <img src="${user.photoUrl}" class="w-10 h-10 rounded-full object-cover mr-3">
+
+                            <div>
+
+                                <p class="font-bold text-gray-800">${user.name}</p>
+
+                                <p class="text-sm text-gray-500">${user.email}</p>
+
+                            </div>
+
+                        </div>
+
+                        <button onclick="toggleUserBlock(${user.id})" class="font-bold py-1 px-3 rounded-full text-xs ${user.isBlocked ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}">
+
+                            ${user.isBlocked ? 'Desbloquear' : 'Bloquear'}
+
+                        </button>
+
+                    </div>
+
+                `;
+
+            });
+
+        }
+
+        
+
+        function toggleUserBlock(userId){
+
+            const user = users.find(u => u.id === userId);
+
+            if(user){
+
+                user.isBlocked = !user.isBlocked;
+
+                showToast(`Utilizador ${user.name} ${user.isBlocked ? 'bloqueado' : 'desbloqueado'}.`, 'success');
+
+                renderUserManagement();
+
+            }
+
+        }
+
+
+
+        function renderFinancialReports() {
+
+            let totalRevenue = 0;
+
+            const listContainer = document.getElementById('admin-transactions-list');
+
+            const filter = document.getElementById('report-filter-lot');
+
+            
+
+            // Populate filter
+
+            if(filter.options.length <= 1) {
+
+                filter.innerHTML = '<option value="all">Todos os Estacionamentos</option>';
+
+                parkingLotsData.filter(lot => lot.adminId === currentUser.id).forEach(lot => {
+
+                    filter.innerHTML += `<option value="${lot.id}">${lot.name}</option>`;
+
+                });
+
+            }
+
+
+
+            const filteredTransactions = transactions.filter(t => filter.value === 'all' || t.lotId == filter.value);
+
+
+
+            listContainer.innerHTML = '';
+
+            if(filteredTransactions.length === 0){
+
+                listContainer.innerHTML = '<p class="text-center text-gray-500 p-4">Nenhuma transação encontrada.</p>';
+
+            } else {
+
+                 filteredTransactions.forEach(t => {
+
+                    totalRevenue += t.amount;
+
+                    listContainer.innerHTML += `
+
+                        <div class="bg-white p-3 rounded-lg shadow-sm text-sm">
+
+                            <div class="flex justify-between">
+
+                                <span class="font-bold">${t.plate}</span>
+
+                                <span class="font-bold text-green-700">+ R$ ${t.amount.toFixed(2)}</span>
+
+                            </div>
+
+                            <div class="flex justify-between text-xs text-gray-500">
+
+                                 <span>${t.lotName} - Vaga ${t.spotId}</span>
+
+                                 <span>${new Date(t.date).toLocaleString('pt-BR')}</span>
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+                });
+
+            }
+
+            document.getElementById('admin-total-revenue').textContent = `R$ ${totalRevenue.toFixed(2)}`;
+
+
+
+            const todayRevenue = transactions
+
+                .filter(t => new Date(t.date).toDateString() === new Date().toDateString())
+
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            document.getElementById('admin-today-revenue').textContent = `R$ ${todayRevenue.toFixed(2)}`;
+
+
+
+        }
+
+
+
+
+
+        function selectLotForManagement(lotId) {
+
+            const lot = parkingLotsData.find(p => p.id == lotId);
+
+            if (lot) {
+
+                selectedLotId = lot.id;
+
+                document.getElementById('admin-map-title').innerText = lot.name;
+
+                document.getElementById('admin-map-screen-bg-image').src = lot.mapImage;
+
+                document.getElementById('admin-map-screen-real-photo').src = lot.realPhotoUrl;
+
+                document.getElementById('admin-map-screen-viewport').classList.remove('hidden');
+
+                document.getElementById('admin-map-screen-real-photo').classList.add('hidden');
+
+                document.getElementById('admin-map-toggle-button').innerHTML = '<i class="fas fa-camera"></i>';
+
+                generateSpotsForLot(lot, 'admin');
+
+                recenterMap('admin-map-screen-viewport');
+
+                showScreen('admin-lot-management-screen');
+
+            }
+
+        }
+
+
+
+        function handleAdminSpotClick(lotId, spotId) {
+
+            const lot = parkingLotsData.find(p => p.id == lotId);
+
+            const spot = lot.spots.find(s => s.id == spotId);
+
+            if (!spot) return;
+
+
+
+            if (spot.available) {
+
+                spot.available = false;
+
+                spot.reservation = {
+
+                    arrivalTime: new Date().toISOString()
+
+                };
+
+                const randomUser = users.find(u => u.role === 'user' && u.vehicles.length > 0) || {id: 99, name: 'Cliente', vehicles: [{model: 'Desconhecido', plate: 'XXX-000'}]};
+
+                spot.reservation.userId = randomUser.id;
+
+                spot.reservation.vehicle = randomUser.vehicles[0];
+
+                
+
+                const spotElement = document.getElementById(`admin-spot-${spotId}`);
+
+                spotElement.classList.replace('available', 'occupied');
+
+                showToast(`Vaga ${spotId} marcada como ocupada.`, 'success');
+
+                renderAdminDashboard();
+
+            } else {
+
+                showAdminSpotInfo(lotId, spotId);
+
+            }
+
+        }
+
+
+
+        function showAdminSpotInfo(lotId, spotId) {
+
+            const lot = parkingLotsData.find(p => p.id == lotId);
+
+            const spot = lot.spots.find(s => s.id == spotId);
+
+            if (!spot || !spot.reservation) return;
+
+
+
+            selectedLotId = lotId;
+
+            selectedSpotId = spotId;
+
+
+
+            const user = users.find(u => u.id === spot.reservation.userId);
+
+            document.getElementById('admin-spot-id').textContent = spotId;
+
+            document.getElementById('admin-spot-user').textContent = user ? user.name : 'Desconhecido';
+
+            document.getElementById('admin-spot-vehicle-model').textContent = spot.reservation.vehicle.model;
+
+            document.getElementById('admin-spot-vehicle-plate').textContent = spot.reservation.vehicle.plate;
+
+            document.getElementById('admin-spot-arrival').textContent = new Date(spot.reservation.arrivalTime).toLocaleString('pt-BR');
+
+
+
+            openModal('admin-spot-info-modal');
+
+        }
+
+
+
+        function freeUpSpot() {
+
+            if (selectedLotId && selectedSpotId) {
+
+                const lot = parkingLotsData.find(p => p.id == selectedLotId);
+
+                const spot = lot.spots.find(s => s.id == selectedSpotId);
+
+                if (spot && spot.reservation) { // Check if there is a reservation
+
+                    const arrivalTime = new Date(spot.reservation.arrivalTime);
+
+                    const departureTime = new Date();
+
+                    const durationHours = (departureTime - arrivalTime) / (1000 * 60 * 60);
+
+                    const amount = Math.max(lot.pricePerHour, durationHours * lot.pricePerHour); // Minimum 1 hour charge
+
+                    
+
+                    transactions.unshift({
+
+                        lotId: lot.id, lotName: lot.name, spotId: spot.id,
+
+                        plate: spot.reservation.vehicle.plate,
+
+                        amount: amount, date: departureTime.toISOString()
+
+                    });
+
+
+
+                    spot.available = true;
+
+                    delete spot.reservation; // Correctly delete reservation info
+
+                    
+
+                    const spotElement = document.getElementById(`admin-spot-${selectedSpotId}`);
+
+                    if (spotElement) {
+
+                        spotElement.classList.replace('occupied', 'available');
+
+                    }
+
+                    closeModal('admin-spot-info-modal');
+
+                    showToast(`Vaga ${selectedSpotId} liberada. Valor: R$ ${amount.toFixed(2)}`, 'success');
+
+                    renderAdminDashboard(); // Update dashboard after freeing up
+
+                } else {
+
+                     closeModal('admin-spot-info-modal'); // Close modal even if no reservation found
+
+                     showToast(`Vaga ${selectedSpotId} já estava livre ou sem reserva.`, 'error');
+
+                }
+
+                selectedLotId = null; selectedSpotId = null;
+
+            }
+
+        }
+
+        
+
+        // --- Interactive Map Controls ---
+
+        const mapStates = {};
+
+        function updateTransform(elementId) {
+
+            const element = document.getElementById(elementId);
+
+            const state = mapStates[elementId];
+
+            if (element && state) element.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+
+        }
+
+        function zoomMap(elementId, factor) {
+
+            const state = mapStates[elementId];
+
+            if (state) {
+
+                state.scale = Math.max(0.5, Math.min(state.scale * factor, 4));
+
+                const element = document.getElementById(elementId);
+
+                element.style.transition = 'transform 0.2s ease-out';
+
+                updateTransform(elementId);
+
+                setTimeout(() => { element.style.transition = 'none'; }, 200);
+
+            }
+
+        }
+
+        function recenterMap(elementId) {
+
+            const state = mapStates[elementId];
+
+            if (state) {
+
+                state.x = 0; state.y = 0; state.scale = 1;
+
+                const element = document.getElementById(elementId);
+
+                element.style.transition = 'transform 0.3s ease-out';
+
+                updateTransform(elementId);
+
+                setTimeout(() => { element.style.transition = 'none'; }, 300);
+
+            }
+
+        }
+
+        function initPanZoom(elementId) {
+
+            const element = document.getElementById(elementId);
+
+            if (!element) return;
+
+            const parent = element.parentElement;
+
+            if (!parent || mapStates[elementId]) return;
+
+
+
+            mapStates[elementId] = { x: 0, y: 0, scale: 1, isPanning: false, startX: 0, startY: 0 };
+
+            const state = mapStates[elementId];
+
+
+
+            const onPointerDown = (e) => {
+
+                if (e.target.closest('.map-marker, .parking-spot, button')) return;
+
+                e.preventDefault();
+
+                state.isPanning = true;
+
+                state.startX = (e.clientX || e.touches[0].clientX) - state.x;
+
+                state.startY = (e.clientY || e.touches[0].clientY) - state.y;
+
+                parent.style.cursor = 'grabbing';
+
+                element.style.transition = 'none';
+
+            };
+
+            const onPointerMove = (e) => {
+
+                if (!state.isPanning) return;
+
+                e.preventDefault();
+
+                state.x = (e.clientX || e.touches[0].clientX) - state.startX;
+
+                state.y = (e.clientY || e.touches[0].clientY) - state.startY;
+
+                updateTransform(elementId);
+
+            };
+
+            const onPointerUp = () => {
+
+                state.isPanning = false;
+
+                parent.style.cursor = 'grab';
+
+            };
+
+            const onWheel = (e) => {
+
+                e.preventDefault();
+
+                zoomMap(elementId, e.deltaY > 0 ? 1 / 1.15 : 1.15);
+
+            };
+
+
+
+            parent.addEventListener('mousedown', onPointerDown);
+
+            parent.addEventListener('mousemove', onPointerMove);
+
+            window.addEventListener('mouseup', onPointerUp);
+
+            parent.addEventListener('mouseleave', onPointerUp);
+
+            parent.addEventListener('wheel', onWheel, { passive: false });
+
+            parent.addEventListener('touchstart', onPointerDown, { passive: false });
+
+            parent.addEventListener('touchmove', onPointerMove, { passive: false });
+
+            parent.addEventListener('touchend', onPointerUp);
+
+            parent.addEventListener('touchcancel', onPointerUp);
+
+            parent.style.cursor = 'grab';
+
+        }
+
+
+
+        // --- Initial setup ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+             showScreen('login-screen');
+
+             
+
+             const parkingList = document.getElementById('parking-lot-list');
+
+             if (parkingList) {
+
+                 parkingList.addEventListener('click', function(event) {
+
+                     const target = event.target.closest('button');
+
+                     if (!target) return;
+
+                     const lotItem = target.closest('.parking-lot-item');
+
+                     if (!lotItem) return;
+
+                     const lotId = lotItem.dataset.lotId;
+
+
+
+                     if (target.classList.contains('view-map-btn')) {
+
+                         showGmapsView(lotId);
+
+                     } else if (target.classList.contains('reserve-btn')) {
+
+                        selectParkingLot(lotId);
+
+                     }
+
+                 });
+
+             }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
